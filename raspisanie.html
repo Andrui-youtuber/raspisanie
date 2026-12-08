@@ -1,0 +1,144 @@
+<!doctype html><meta charset="utf-8"><title>Расписание</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Расписание"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0d17;--tx:#f4f4fb;--mu:#a7a9c0;--gl:rgba(255,255,255,.08);--ln:rgba(255,255,255,.14);--sh:#171a29}
+.light{--bg:#f3f3fb;--tx:#171826;--mu:#65677c;--gl:rgba(255,255,255,.62);--ln:rgba(255,255,255,.9);--sh:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0 14px 96px;color:var(--tx);background:var(--bg);font-family:'Google Sans',Roboto,sans-serif}
+.bg{position:fixed;inset:0;z-index:-1;opacity:.5;transition:background .6s;background:radial-gradient(circle at 0 0,hsl(var(--h) 85% 60%),transparent 55%),radial-gradient(circle at 100% 55%,hsl(calc(var(--h) + 70) 80% 58%),transparent 50%)}
+.g{background:var(--gl);border:1px solid var(--ln);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+header{position:sticky;top:6px;z-index:2;margin:6px -6px 14px;padding:16px;border-radius:28px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:28px;letter-spacing:-.5px}p{margin:3px 0 14px;color:var(--mu);font-size:14px}
+button,label{font:inherit;color:var(--tx);border:0;background:none;transition:transform .15s}
+button:active,label:active,.r:active{transform:scale(.96)}
+#theme{width:42px;height:42px;border-radius:50%;background:var(--gl);font-size:20px}
+nav{display:flex;gap:6px}
+nav button{flex:1;padding:8px 0;border-radius:18px;color:var(--mu);font-size:12px}
+nav b{display:block;font-size:18px;color:var(--tx)}
+nav .on,nav .on b{background:var(--tx);color:var(--bg)}
+nav .on b{background:none}
+#list{transition:filter .2s,opacity .2s,transform .2s}
+.r{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:10px;border-radius:24px;transition:transform .15s;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.n{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;font-weight:700;background:hsl(var(--c) 80% 62%);color:#10111c}
+.i{flex:1;min-width:0}.i b{display:block;font-size:16px;font-weight:600}.i small{color:var(--mu);font-size:13px}
+.room{padding:5px 10px;border-radius:12px;background:hsl(var(--c) 80% 60%/.2);font-size:12px}
+.r.now{border:2px solid hsl(var(--c) 85% 62%)}
+.tag{color:#e89a1c;font-weight:600}
+img{width:100%;border-radius:18px;display:block}
+footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:30px;white-space:nowrap;z-index:3}
+footer>*{padding:12px 18px;border-radius:24px;font-size:14px}
+#times{background:var(--tx);color:var(--bg);font-weight:600}
+#shade,#tshade{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#shade[hidden],#tshade[hidden]{display:none}
+#sheet,#tsheet{width:100%;padding:22px;border-radius:30px 30px 0 0;background:var(--sh);animation:in .3s}
+input[type=text]{width:100%;margin:14px 0;padding:15px;border-radius:16px;border:1px solid var(--mu);background:none;color:var(--tx);font-size:16px}
+.act{display:flex;gap:8px}.act button{flex:1;padding:13px 0;border-radius:20px;background:rgba(128,128,160,.18)}
+textarea{width:100%;margin:12px 0;padding:14px;border-radius:16px;border:1px solid var(--mu);background:none;color:var(--tx);font:16px/1.7 monospace}
+.act #save,.act #tsave{background:var(--tx);color:var(--bg)}
+.amoled{--bg:#000;--gl:#0c0c0e;--ln:#262629;--sh:#0c0c0e}.amoled .bg{display:none}
+.neon{--bg:#0a0018;--tx:#f5eaff;--mu:#b79ce0;--gl:rgba(180,0,255,.1);--ln:#c13cff;--sh:#17002e}.neon .bg{--h:285}
+.ocean{--bg:#041c2c;--mu:#8fc3d6;--gl:rgba(80,200,255,.1);--ln:rgba(120,220,255,.25);--sh:#07293f}.ocean .bg{--h:190}
+.sunset{--bg:#240b1c;--mu:#e0a9b8;--gl:rgba(255,140,100,.11);--ln:rgba(255,170,130,.28);--sh:#35122a}.sunset .bg{--h:12}
+.credit{text-align:center;color:var(--mu);font-size:13px;line-height:1.6;margin-top:18px}
+#mshade,#mshade *{box-sizing:border-box}
+#mshade{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#mshade[hidden]{display:none}
+#msheet{width:100%;padding:22px;border-radius:30px 30px 0 0;background:var(--sh);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msheet button{padding:15px 0;border-radius:18px;background:rgba(128,128,160,.18)}
+footer>*{padding:12px 13px}
+footer>button{position:relative;z-index:1;background:none!important;font-weight:600;transition:color .3s,transform .15s}
+footer>button.sel{color:var(--bg)!important}
+footer>#times{color:var(--tx)}
+footer>#pill{position:absolute;left:0;top:6px;bottom:6px;padding:0;border-radius:24px;background:var(--tx);transition:transform .38s cubic-bezier(.3,1.3,.5,1),width .38s}
+</style>
+<div class="bg"></div>
+<header class="g"><div class="top"><h1 id="title"></h1><button id="theme" aria-label="Тема">◐</button></div><p id="sub"></p><nav id="nav"></nav></header>
+<div id="list"></div>
+<div class="credit">Сделал Мега Андруй<br>GitHub: @Andrui-youtuber</div>
+<footer class="g"><button id="diary" onclick="location.href='https://pwa.kiasuo.ru/welcome'">Дневник</button><button id="times">Другое время</button><button id="reset">Сбросить</button></footer>
+<div id="shade" hidden><div id="sheet"><b id="what"></b><input type="text" id="val"><div class="act"><button id="back">Как было</button><button id="off">Отменён</button><button id="save">Сохранить</button></div></div></div>
+<div id="tshade" hidden><div id="tsheet"><b>Время уроков на эту дату</b><textarea id="tval" rows="7"></textarea><div class="act"><button id="tcancel">Отмена</button><button id="tback">Обычное</button><button id="tsave">Сохранить</button></div></div></div>
+<div id="mshade" hidden><div id="msheet"></div></div>
+<script>
+const A=['08:25–09:00','09:10–09:50','10:10–10:50','11:10–11:50','12:05–12:45','12:55–13:35','13:40–14:20'];
+const B=['08:30–09:15','09:25–10:10','10:30–11:15','11:35–12:20','12:35–13:20','13:30–14:15','14:20–15:05'];
+const E='Английский · 320/319',M='Математика · 303',R='Русский язык · 314',L='Литература · 314',I='История · 326',F='Физкультура';
+const D=[['Разговор о важном · 303',M,E,L,R,'Черчение · 304',I],['Баз. физподготовка · 216',E,M,'География · 328','Биология · 310',R],[M,E,I,F,R,L],['Россия — мои горизонты · 303',I,F,M,'Музыка · 227',R,R],[R,'ИЗО · 304','Труд · 128/132','Труд · 128/132',M,L]];
+
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const min=s=>+s.slice(0,2)*60+ +s.slice(3);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tap=()=>window.App&&App.tap();
+const HUE={'Матем':220,'Русск':350,'Литер':20,'Англи':265,'Истор':35,'Геогр':160,'Биоло':110,'Физку':190,'Баз. ':190,'Музык':310,'ИЗО':330,'Труд':75,'Черче':200};
+let week,sel,cur;
+const THEMES={dark:['Тёмная','#0b0d17',true],light:['Светлая','#f3f3fb',false],amoled:['AMOLED / OLED','#000000',true],neon:['Неон','#0a0018',true],ocean:['Океан','#041c2c',true],sunset:['Закат','#240b1c',true]};
+function theme(){const v=localStorage.getItem('theme'),id=THEMES[v]?v:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.className=id=='dark'?'':id;window.App&&App.color(THEMES[id][1],THEMES[id][2])}
+function pick(id){tap();localStorage.setItem('theme',id);theme();$('mshade').hidden=true}
+function init(){
+const n=new Date(),w=(n.getDay()+6)%7,m=n.getHours()*60+n.getMinutes();
+const t=new Date(n);
+if(w<5&&m>=min((JSON.parse(localStorage.getItem('t:'+key(n))||'null')||(w==0||w==3?A:B))[D[w].length-1].slice(6)))t.setDate(n.getDate()+1);
+while(t.getDay()%6==0)t.setDate(t.getDate()+1);
+week=[0,1,2,3,4].map(i=>{const d=new Date(t);d.setDate(t.getDate()-t.getDay()+1+i);return d});
+sel=t.getDay()-1;
+Object.keys(localStorage).forEach(k=>{if(k.startsWith('p:')||/^[ct]:/.test(k)&&k.slice(2)<key(n))localStorage.removeItem(k)});
+theme();draw();
+}
+const load=()=>JSON.parse(localStorage.getItem('c:'+key(week[sel]))||'{}');
+function draw(){
+const d=week[sel],c=load(),n=new Date(),m=n.getHours()*60+n.getMinutes(),t=times(sel);
+document.body.style.setProperty('--h',[255,200,160,25,320][sel]);
+$('title').textContent=d.toLocaleDateString('ru-RU',{weekday:'long'}).replace(/^./,x=>x.toUpperCase());
+$('sub').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' · '+d.getFullYear()+(localStorage.getItem('t:'+key(d))||Object.keys(c).length?' · есть изменения':'');
+$('nav').innerHTML=['Пн','Вт','Ср','Чт','Пт'].map((x,i)=>`<button class="${i==sel?'on':''}" onclick="go(${i})">${x}<b>${week[i].getDate()}</b></button>`).join('');
+let h='';
+const len=Math.min(7,Math.max(D[sel].length+1,...Object.keys(c).map(i=>+i+1)));
+for(let i=0;i<len;i++){
+const full=(i in c?c[i]:D[sel][i])||'—',[name,room]=full.split(' · ');
+const now=key(d)==key(n)&&m>=min(t[i])&&m<min(t[i].slice(6));
+const k=Object.keys(HUE).find(x=>name.startsWith(x));
+h+=`<div class="g r${now?' now':''}" style="--c:${k?HUE[k]:245};animation-delay:${i*45}ms" onclick="edit(${i})"><span class="n">${i+1}</span><div class="i"><b>${esc(name=='—'?'Нет урока':name)}</b><small>${t[i]}${now?' · сейчас':''}${i in c?' <span class="tag">· замена</span>':''}</small></div>${room?`<span class="room">${esc(room)}</span>`:''}</div>`;
+}
+$('list').innerHTML=h;
+}
+function go(i){if(i<0||i>4||i==sel)return;tap();const s=$('list').style,side=i>sel?1:-1;s.filter='blur(10px)';s.opacity=0;s.transform=`translateX(${-30*side}px)`;setTimeout(()=>{sel=i;draw();scrollTo(0,0);s.filter=s.opacity=s.transform=''},200)}
+function edit(i){tap();cur=i;const c=load();$('what').textContent='Урок '+(i+1)+': замена на эту дату';$('val').value=(i in c?c[i]:D[sel][i])||'';$('shade').hidden=false}
+function put(v){tap();const c=load();if(v===null||v===(D[sel][cur]||'—'))delete c[cur];else c[cur]=v;localStorage.setItem('c:'+key(week[sel]),JSON.stringify(c));$('shade').hidden=true;draw()}
+$('save').onclick=()=>put($('val').value.trim()||'—');
+$('off').onclick=()=>put('—');
+$('back').onclick=()=>put(null);
+$('shade').onclick=e=>{if(e.target==$('shade'))$('shade').hidden=true};
+$('theme').onclick=()=>{tap();$('msheet').innerHTML=Object.keys(THEMES).map(id=>`<button onclick="pick('${id}')">${THEMES[id][0]}</button>`).join('');$('mshade').hidden=false};
+$('mshade').onclick=e=>{if(e.target==$('mshade'))$('mshade').hidden=true};
+let x,y;
+addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if($('shade').hidden&&$('tshade').hidden&&$('mshade').hidden&&Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))go(sel+(dx<0?1:-1))});
+const times=i=>JSON.parse(localStorage.getItem('t:'+key(week[i]))||'null')||(i==0||i==3?A:B);
+$('times').onclick=()=>{tap();$('tval').value=times(sel).join('\n');$('tshade').hidden=false};
+$('tcancel').onclick=()=>$('tshade').hidden=true;
+$('tback').onclick=()=>{tap();localStorage.removeItem('t:'+key(week[sel]));$('tshade').hidden=true;draw()};
+$('tsave').onclick=()=>{
+const rows=$('tval').value.trim().split('\n').map(r=>r.trim().match(/^([01]?\d|2[0-3])[:.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[:.]([0-5]\d)$/));
+if(rows.length!=7||rows.some(r=>!r)){alert('Нужно 7 строк вида 08:30-09:00');return}
+tap();localStorage.setItem('t:'+key(week[sel]),JSON.stringify(rows.map(r=>r[1].padStart(2,'0')+':'+r[2]+'–'+r[3].padStart(2,'0')+':'+r[4])));
+$('tshade').hidden=true;draw()};
+$('reset').onclick=()=>{tap();if(confirm('Убрать замены и своё время на эту дату?')){localStorage.removeItem('c:'+key(week[sel]));localStorage.removeItem('t:'+key(week[sel]));draw()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)init()});
+init();
+/*slide*/
+const bar=document.querySelector('footer'),pill=document.createElement('span');
+pill.id='pill';bar.prepend(pill);
+function move(b){bar.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));pill.style.width=b.offsetWidth+'px';pill.style.transform=`translateX(${b.offsetLeft}px)`}
+let replay=false;
+bar.addEventListener('click',e=>{
+const b=e.target.closest('button');
+if(!b||replay)return;
+e.stopPropagation();move(b);
+setTimeout(()=>{replay=true;b.click();replay=false},300);
+},true);
+setTimeout(()=>move($('times')),60);
+</script>
